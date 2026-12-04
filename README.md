@@ -52,7 +52,7 @@ Real-time OSINT dashboard tracking the Iran-US war's impact on cloud infrastruct
 
 ## About Me
 
-I build AI systems that feel alive—souls with memory, personality, and genuine presence. My path wound through microbiology, UX research at Google, scientific tooling at Chan Zuckerberg Initiative, and enterprise AI at JP Morgan before arriving at the frontier of cognitive AI.
+I build AI systems that feel alive—souls with memory, personality, and genuine presence. My path wound through microbiology, UX research at Google, scientific tooling at Chan Zuckerberg Initiative, and enterprise AI at JP Morgan before arriving at the frontier of cognitive AI and computational linguistics. 
 
 When not shipping production LLMs, I'm translating 3500 year old inscriptions, porting game engines to macOS, hiking, praying, or meditating in a sauna!
 
