@@ -1,6 +1,6 @@
 {
-  "kaphtor_commit": "2fb8f527a9f6244b3cf26848de744a98fa348930",
-  "rendered_sha256": "8c63c8c16ffdf15f18b5dd4be7fcae26b7790cd61913c682265bd136eb9823b3",
+  "kaphtor_commit": "e5a9268cb8501199bef8c10faf164131058e8e0c",
+  "rendered_sha256": "baf38cee3075c09836861ecdc3732d4010a2c1c5c4667483c4f351d6a470a5a2",
   "stats": {
     "schema_version": 1,
     "corpus": {
@@ -8,12 +8,12 @@
       "documents": 1603
     },
     "lexicon": {
-      "entries": 791,
+      "entries": 799,
       "tiers": {
         "CONFIRMED": 19,
         "PROBABLE": 79,
         "CANDIDATE": 285,
-        "SPECULATIVE": 408
+        "SPECULATIVE": 416
       }
     },
     "translations": {
