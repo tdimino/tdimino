@@ -1,5 +1,5 @@
 {
-  "kaphtor_commit": "aa82481eb5289bee686ec9057468ee27d9ffea6f",
+  "kaphtor_commit": "0f147d3f0f2873d155338dcd2c0f1e1b39abd570",
   "rendered_sha256": "53679233be96976aa3af7ce1688d69d2a542800d06d9756545e3c1d924aa4af8",
   "stats": {
     "schema_version": 1,
@@ -21,12 +21,12 @@
       "incomplete": 125
     },
     "sign_values": {
-      "total": 42,
+      "total": 43,
       "resolved": 5,
-      "phonemic": 18,
+      "phonemic": 19,
       "logographic": 24
     },
-    "names": 396,
+    "names": 398,
     "semitic_roots": 5189
   }
 }
