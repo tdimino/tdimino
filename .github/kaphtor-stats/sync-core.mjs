@@ -32,6 +32,9 @@ export const GITHUB_ACTIONS_APP = 15368;
 export const WAIT_LIMIT_HOURS = 48;
 const MAX_CHARS = 64 * 1024;
 const TIMEOUT_MS = 30_000;
+const RETRY_STATUSES = new Set([500, 502, 503, 504]);
+const TRANSIENT_CODES = new Set(['ECONNRESET', 'ETIMEDOUT', 'UND_ERR_SOCKET']);
+const RETRY_DELAYS_MS = [1_000, 3_000, 7_000];
 const AGENT = 'kaphtor-stats-sync';
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -95,14 +98,27 @@ export function snapshotOf(sha, stats) {
   return { kaphtor_commit: sha, stats: kept };
 }
 
-/** fetch with a timeout, and an error that names the address and the cause. */
-export async function request(url, headers, timeoutMs = TIMEOUT_MS) {
-  try {
-    return await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
-  } catch (error) {
-    const cause = error.name === 'TimeoutError' ? `no answer in ${timeoutMs / 1000} s`
-      : (error.cause?.code ?? error.cause?.message ?? error.message);
-    throw new Error(`${url}: ${cause}`);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const isTransient = (error) => error.name === 'TimeoutError' || TRANSIENT_CODES.has(error.cause?.code);
+
+/** fetch with a timeout, bounded retries on transient 5xx/timeout errors, and an error naming the address and cause. */
+export async function request(url, headers, timeoutMs = TIMEOUT_MS, retryDelays = RETRY_DELAYS_MS) {
+  for (let attempt = 0; ; attempt += 1) {
+    const delay = retryDelays[attempt];
+    try {
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+      if (!RETRY_STATUSES.has(response.status) || delay === undefined) return response;
+      await response.body?.cancel().catch(() => {});
+    } catch (error) {
+      if (isTransient(error) && delay !== undefined) {
+        await pause(Math.min(delay, timeoutMs));
+        continue;
+      }
+      const cause = error.name === 'TimeoutError' ? `no answer in ${timeoutMs / 1000} s`
+        : (error.cause?.code ?? error.cause?.message ?? error.message);
+      throw new Error(`${url}: ${cause}`);
+    }
+    await pause(Math.min(delay, timeoutMs));
   }
 }
 

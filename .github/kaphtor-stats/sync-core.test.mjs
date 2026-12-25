@@ -184,6 +184,55 @@ test('a request that gets no answer, or no connection, names the address and the
   await assert.rejects(request('http://127.0.0.1:1/x', {}, 1000), /127\.0\.0\.1:1\/x: bad port/);
 });
 
+test('request retries transient 5xx and timeouts, stops on 4xx, and returns the final 5xx once retries are spent', async (t) => {
+  let hits = 0;
+  let mode = 'flaky-503';
+  const server = createServer((req, res) => {
+    hits += 1;
+    if (mode === 'flaky-503') {
+      res.writeHead(hits < 3 ? 503 : 200, { 'content-type': 'application/json' });
+      res.end(hits < 3 ? 'unavailable' : '{"ok":true}');
+    } else if (mode === 'always-503') {
+      res.writeHead(503);
+      res.end('unavailable');
+    } else if (mode === 'not-found') {
+      res.writeHead(404);
+      res.end('missing');
+    } else if (mode === 'flaky-timeout') {
+      if (hits === 1) return; // stall first attempt until timeout
+      res.writeHead(200);
+      res.end('recovered');
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const url = `http://127.0.0.1:${server.address().port}/stats.json`;
+
+  const ok = await request(url, {}, 500, [1, 1, 1]);
+  assert.equal(ok.status, 200);
+  assert.equal(await ok.text(), '{"ok":true}');
+  assert.equal(hits, 3);
+
+  hits = 0;
+  mode = 'always-503';
+  const exhausted = await request(url, {}, 500, [1, 1, 1]);
+  assert.equal(exhausted.status, 503);
+  assert.equal(hits, 4);
+
+  hits = 0;
+  mode = 'not-found';
+  const missing = await request(url, {}, 500, [1, 1, 1]);
+  assert.equal(missing.status, 404);
+  assert.equal(hits, 1);
+
+  hits = 0;
+  mode = 'flaky-timeout';
+  const recovered = await request(url, {}, 60, [1, 1]);
+  assert.equal(recovered.status, 200);
+  assert.equal(await recovered.text(), 'recovered');
+  assert.equal(hits, 2);
+});
+
 test('a failed API response carries GitHub\'s message and a spent rate limit', async () => {
   const response = new Response(JSON.stringify({ message: 'API rate limit exceeded' }),
     { status: 403, headers: { 'x-ratelimit-remaining': '0' } });
