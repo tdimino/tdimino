@@ -1,5 +1,5 @@
 {
-  "kaphtor_commit": "55bf94802db199f5ea07b575b45d59b148d4d45e",
+  "kaphtor_commit": "24dfd63fa00332af4487c4f2892f17acff017838",
   "rendered_sha256": "2ad0df01668d8ee42123bb963252bb9992ec63e9a88875fa6df7c247e05e4ec6",
   "stats": {
     "schema_version": 1,
@@ -12,8 +12,8 @@
       "tiers": {
         "CONFIRMED": 19,
         "PROBABLE": 80,
-        "CANDIDATE": 285,
-        "SPECULATIVE": 420
+        "CANDIDATE": 283,
+        "SPECULATIVE": 422
       }
     },
     "translations": {
