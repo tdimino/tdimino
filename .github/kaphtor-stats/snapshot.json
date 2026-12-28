@@ -1,6 +1,6 @@
 {
-  "kaphtor_commit": "24dfd63fa00332af4487c4f2892f17acff017838",
-  "rendered_sha256": "2ad0df01668d8ee42123bb963252bb9992ec63e9a88875fa6df7c247e05e4ec6",
+  "kaphtor_commit": "da39452fc2754aec7b9a576f27e90dac1aaed02f",
+  "rendered_sha256": "38dff7a09756fd645598a29a3f6f80a2ae0de305c7a2afe4da4f848210fbc5e8",
   "stats": {
     "schema_version": 1,
     "corpus": {
@@ -27,6 +27,6 @@
       "logographic": 24
     },
     "names": 398,
-    "semitic_roots": 5189
+    "semitic_roots": 5193
   }
 }
